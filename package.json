@@ -1,0 +1,32 @@
+{
+  "name": "linkedin-profile-json",
+  "version": "1.0.0",
+  "description": "CLI that automates 'Save to PDF' for a LinkedIn profile URL and converts it into a structurally consistent JSON.",
+  "type": "module",
+  "bin": {
+    "linkedin-profile-json": "./src/cli.js",
+    "lpj": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "linkedin",
+    "profile",
+    "pdf",
+    "json",
+    "automa",
+    "puppeteer",
+    "cli"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0",
+    "pdf-parse": "^1.1.1",
+    "puppeteer": "^23.0.0"
+  }
+}

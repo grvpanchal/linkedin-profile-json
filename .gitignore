@@ -1,0 +1,10 @@
+node_modules/
+*.log
+
+# Generated artifacts
+*.pdf
+*.json
+!package.json
+!package-lock.json
+!examples/*.json
+!test/**/*.json
