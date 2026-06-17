@@ -46,6 +46,12 @@ export async function saveProfileToPdf(profileUrl, outputPdfPath, opts = {}) {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 1696 });
+    // A realistic UA avoids LinkedIn's headless-browser challenges, which
+    // otherwise stall the page and surface as navigation timeouts.
+    await page.setUserAgent(
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
+        '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    );
 
     // Step: set-session — authenticate via the li_at cookie when provided.
     if (liAt) {
@@ -59,8 +65,17 @@ export async function saveProfileToPdf(profileUrl, outputPdfPath, opts = {}) {
       });
     }
 
-    // Step: navigate — load the profile and wait for the network to settle.
-    await page.goto(profileUrl, { waitUntil: 'networkidle2', timeout });
+    // Step: navigate — load the profile. LinkedIn holds streaming/polling
+    // connections open, so the network never goes "idle"; waiting on
+    // 'networkidle2' reliably times out even when the page is fully usable.
+    // Wait for the DOM instead, then for the profile's main content to render.
+    await page.goto(profileUrl, { waitUntil: 'domcontentloaded', timeout });
+
+    if (!isAuthWall(page.url())) {
+      // Best-effort wait for the profile body; don't fail the whole run if the
+      // selector lags — autoScroll/expand below still trigger lazy content.
+      await page.waitForSelector('main', { timeout }).catch(() => {});
+    }
 
     if (isAuthWall(page.url())) {
       throw new Error(

@@ -27,6 +27,6 @@
   "dependencies": {
     "commander": "^12.1.0",
     "pdf-parse": "^1.1.1",
-    "puppeteer": "^23.0.0"
+    "puppeteer": "^24.15.0"
   }
 }
